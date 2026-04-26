@@ -1,0 +1,180 @@
+===============================
+DOCKER + DJANGO WORKFLOW GUIDE
+===============================
+
+PROJECT STRUCTURE (REFERENCE)
+
+rag_backend/
+├── docker-compose.yml
+├── Dockerfile
+├── manage.py
+├── apps/
+│   ├── accounts/
+│   ├── documents/
+│   └── chat/
+└── rag_backend/
+
+
+===============================
+1. START PROJECT
+===============================
+
+Start all containers:
+
+docker-compose up -d
+
+Rebuild (if Dockerfile or requirements change):
+
+docker-compose up --build
+
+Force recreate containers:
+
+docker-compose up --build --force-recreate
+
+
+===============================
+2. STOP PROJECT
+===============================
+
+Stop containers:
+
+docker-compose down
+
+Stop + remove old temp/orphan containers:
+
+docker-compose down --remove-orphans
+
+Full reset (removes volumes also):
+
+docker-compose down -v
+
+
+===============================
+3. ENTER BACKEND CONTAINER
+===============================
+
+Open shell inside backend:
+
+docker-compose exec backend bash
+
+(If bash not available)
+
+docker-compose exec backend sh
+
+
+===============================
+4. DJANGO COMMANDS (IMPORTANT)
+===============================
+
+Run migrations:
+
+docker-compose exec backend python manage.py migrate
+
+Make migrations:
+
+docker-compose exec backend python manage.py makemigrations
+
+Create superuser:
+
+docker-compose exec backend python manage.py createsuperuser
+
+Run server (already handled by Docker, usually no need):
+
+docker-compose exec backend python manage.py runserver 0.0.0.0:8000
+
+
+===============================
+5. DJANGO SHELL (VERY IMPORTANT)
+===============================
+
+Open Django shell:
+
+docker-compose exec backend python manage.py shell
+
+OR
+
+docker-compose exec backend bash
+python manage.py shell
+
+
+Example usage inside shell:
+
+from apps.accounts.models import CustomUser
+
+CustomUser.objects.create(email="test@test.com")
+
+
+===============================
+6. CREATE NEW DJANGO APP
+===============================
+
+Recommended method:
+
+docker-compose exec backend python manage.py startapp accounts
+(move it into apps/ manually)
+
+OR direct inside apps folder:
+
+mkdir apps/accounts
+docker-compose exec backend python manage.py startapp accounts apps/accounts
+
+
+===============================
+7. VIEW LOGS
+===============================
+
+Backend logs:
+
+docker-compose logs -f backend
+
+All logs:
+
+docker-compose logs -f
+
+
+===============================
+8. CHECK RUNNING CONTAINERS
+===============================
+
+docker-compose ps
+
+OR
+
+docker ps
+
+
+===============================
+9. CLEANUP (OPTIONAL)
+===============================
+
+Remove unused images/containers:
+
+docker system prune -a
+
+
+===============================
+10. IMPORTANT RULES
+===============================
+
+1. Always run commands from project ROOT folder
+   (where docker-compose.yml exists)
+
+2. Use:
+   docker-compose exec  → for daily work
+
+3. Avoid:
+   docker-compose run   → creates temp containers
+
+4. If changes not reflecting:
+   restart containers:
+   docker-compose down
+   docker-compose up -d
+
+5. If container issues:
+   rebuild:
+   docker-compose up --build
+
+
+===============================
+END
+===============================
