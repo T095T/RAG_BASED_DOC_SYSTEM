@@ -42,6 +42,8 @@ INSTALLED_APPS = [
     "rest_framework",
     "rest_framework_simplejwt",
     "apps.accounts",
+    "apps.documents",
+    "apps.chat"
 ]
 
 MIDDLEWARE = [
@@ -150,3 +152,7 @@ SIMPLE_JWT = {
 'BLACKLIST_AFTER_ROTATION': True,
 'AUTH_HEADER_TYPES': ('Bearer',),
 }
+
+INSTALLED_APPS += ['cloudinary', 'cloudinary_storage']
+
+DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.RawMediaCloudinaryStorage'
