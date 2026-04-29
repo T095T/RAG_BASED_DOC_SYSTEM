@@ -28,3 +28,15 @@ services:
     image: redis:7-alpine
     ports:
       - "6379:6379"
+
+  celery:
+    build: .
+    container_name: rag-celery
+    command: celery -A rag_backend worker -l info 
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+    depends_on:
+      - backend
+      - redis  
