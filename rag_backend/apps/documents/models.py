@@ -17,7 +17,7 @@ class Document(models.Model):
     chunk_count = models.IntegerField(default=0)
 
     celery_task_id = models.CharField(max_length=255,blank=True,null=True)
-    error_message = models.CharField(max_length=100)
+    error_message = models.CharField(max_length=100,blank=True,null=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

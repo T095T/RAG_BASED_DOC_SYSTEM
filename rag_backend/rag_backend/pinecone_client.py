@@ -10,10 +10,10 @@ index= pc.Index(host=os.getenv("PINECONE_HOST"))
 #...................create pinecone index with cmd...............
 # pc.create_index(
 #     name="rag-doc",
-#     dimension=1536,
+#     dimension=384,
 #     metric="cosine",
 #     spec=ServerlessSpec(
 #         cloud="aws",
-#         region="us-east-1
+#         region="us-east-1"
 #     )
 # )
