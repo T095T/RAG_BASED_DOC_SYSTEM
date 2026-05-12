@@ -64,4 +64,33 @@ class DocumentUploadView(APIView):
         },status=status.HTTP_201_CREATED)
 
 
+
+class DocumentListView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self,request):
+        documents = Document.objects.filter(user=request.user).order_by('-created_at')
+        serializer = DocumentSerializer(documents, many=True)
+        return Response({
+            "message": "Documents fetched successfully",
+            "documents": serializer.data,
+        }, status=status.HTTP_200_OK)
+
+
+class DocumentDetailView(APIView):
+    permission_classes = [IsAuthenticated] 
+
+    def get(self,request,pk):
+        try:
+            document = Document.objects.get(id=pk)
+        except Document.DoesNotExist:
+            return Response({
+                "message": "Document not found",
+            }, status=status.HTTP_404_NOT_FOUND)
+        serializer = DocumentSerializer(document)
+        return Response({
+            "message": "Document fetched successfully",
+            "document": serializer.data,
+        }, status=status.HTTP_200_OK)
+
         
