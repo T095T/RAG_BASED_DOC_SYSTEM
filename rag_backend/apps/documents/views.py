@@ -5,47 +5,63 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.views import APIView
 from cloudinary.uploader import upload
-from .serializer import DocumentUploadSerializer
+from .serializers import DocumentUploadSerializer,DocumentSerializer
 from .tasks import ingest_document
+import os
+import cloudinary
+import cloudinary.uploader
+from rest_framework.permissions import IsAuthenticated
 
 # Create your views here.
 
 class DocumentUploadView(APIView):
     permission_classes = [IsAuthenticated]
 
-   def post(self,request):
-    serializer = DocumentUploadSerializer(data=request.data)
-    if not serializer.is_valid()
-        return Response(serializer.errors,status=status.HTTP_400_BAD_REQUEST)
+    def post(self,request):
+        serializer = DocumentUploadSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors,status=status.HTTP_400_BAD_REQUEST)
     
-    file= serialzier.validated_data.get['file']
+        uploaded_file= serializer.validated_data.get('file')
+        print(uploaded_file,flush=True)
+        print(uploaded_file.name,flush=True)
+        result = cloudinary.uploader.upload(
+            uploaded_file,
+            resource_type="auto",
+            type = "upload",
+            access_mode = "public"
+        )
+        file_url = result["secure_url"]
 
-    #extractign file metadata
-    filename = file.name
-    file_size = file.size
-    file_type = file.content_type
+        # determine file type
+        extension = os.path.splitext(uploaded_file.name)[1].lower()
+        file_type = extension.replace(".", "")
 
-    #saving file on cloudinary
-    document = Document.objects.create(
-        user = reques.user,
-        title = filename,
-        file_url = file,
-        file_type = file_type,
-        file_size_bytes = file_size,
-        status = "Processing",
-    )
-    task = ingest_document.delay(str(document.id))
-    document.celery_task_id = task.id
-    document.save()
+        #extracting file metadata
+        filename = uploaded_file.name
+        file_size = uploaded_file.size
 
-    return Response({
-        "message": "Document uploaded successfully",
-        "document": {
-            "id": document.id,
-            "title": document.title,
-            "status": document.status,
-        }
-    },status=status.HTTP_201_CREATED)
+        #saving file on cloudinary
+        document = Document.objects.create(
+            user = request.user,
+            title = filename,
+            file_url = file_url,
+            file_type = file_type,
+            file_size_bytes = file_size,
+            status = "PENDING",
+        )
+        task = ingest_document.delay(str(document.id))
+        document.celery_task_id = task.id
+        document.save()
+
+        return Response({
+            "message": "Document uploaded successfully",
+            "document": {
+                "id": document.id,
+                "title": document.title,
+                "status": document.status,
+            }
+        },status=status.HTTP_201_CREATED)
 
 
         
